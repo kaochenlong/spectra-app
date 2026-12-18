@@ -1,5 +1,115 @@
 # Changelog
 
+## 3.1.1
+
+### Breaking Changes
+
+- Removed Cursor support: Spectra no longer generates `.cursor/skills/` or `.cursorrules`. Existing files in your project are left as-is and no longer updated — delete them yourself. Leftover skills fail with an error when they reach `spectra instructions --agent cursor`, and `spectra init --tools cursor` now fails with an error that lists the supported agents.
+- Short codes for sharing now use a new, longer format. 3.1.1 can't import short codes created by earlier versions, and earlier versions can't import the new ones, so both the person sharing and the person importing need to update to 3.1.1.
+- If you've never chosen an interface language, Spectra now follows your operating system's language, and uses English only when it doesn't support that language. If you've never chosen one and your system isn't in English, the interface switches to your system language after the update. Click "EN" under "Interface Language" in Settings once to switch back to English, and Spectra remembers your choice.
+
+### Interface
+
+- Added OpenCode support: you can pick OpenCode in the "Others" group of "Initialize Spectra" and "Manage Agents". Skills are generated in `.opencode/skills/`, and typing `/` in OpenCode brings up Spectra's skills.
+- Added an "Initialize a folder (without opening it)" button at the bottom of the left sidebar: pick a folder to initialize Spectra in it right away, while the current view and "Recent Projects" stay as they are.
+- The "Artifact Language" of new projects now defaults to your operating system's language, whether you use `spectra init`, `spxa init`, or initialize from the desktop app. When you open a project with no artifact language set, Spectra now uses the system language instead of copying the interface language.
+
+### CLI
+
+- Added the `spectra map` commands, used with `/spectra-map`. Decision maps and their tickets are stored under `maps/` in the spec directory: `spectra new map` and `spectra new ticket` create them, `spectra map status` lists the status of each ticket and the tickets you can work on now, and `spectra map claim`, `release`, and `close` claim a ticket, put it back, and close it.
+- Added `spectra commit`, which commits only the files confirmed by `spectra scope`. Other edits you've already staged with `git add` stay staged and aren't committed along with them.
+- `spectra decisions` now also lists the decisions made in decision maps, along with the out-of-scope items they record.
+
+### SDD Skills
+
+- Added `/spectra-map`: when a topic is too big to settle in one conversation, a decision map records the goal, the decisions already made, and what's still unclear, then splits the rest into decision tickets that you work through one per conversation. Once every ticket is done, hand the map to `/spectra-propose` to write the change.
+- When a topic is too big for one conversation, `/spectra-discuss` now suggests opening a decision map instead. It can also take a ticket from a map as its topic and, with your consent, write the conclusion back to the ticket.
+- `/spectra-commit` now commits with `spectra commit`. The git staging, rollback, and verification steps that the agent used to put together on its own are now carried out by Spectra.
+- On Claude Code, `/spectra-propose` now translates specs with Sonnet, so you wait much less for translations.
+- Before updating a change, `/spectra-ingest` now checks past decisions and Non-Goals, just like `/spectra-propose`. When the specs change, it updates their translations as well.
+- Before writing documents, `/spectra-propose` and `/spectra-ingest` now read the project's `LANGUAGE.md` glossary and keep the terms agreed on in `/spectra-discuss`.
+- Antigravity and Junie can now run `/spectra-analyze` and `/spectra-verify` directly.
+- When the artifact language is Simplified Chinese, the agent now receives the full language name "Simplified Chinese (简体中文)" instead of just the code `cn`.
+
+### Performance
+
+- While a coding agent runs `spectra` commands that write data, the desktop app no longer waits for the write to finish before reading.
+- Opening and switching projects now rereads only the files that changed. The "Completed" list of changes isn't reread when nothing in it changed, and after you switch projects it loads only when you open it.
+- The archive list, search, the font list, images in Memo, and the skill check when a project opens now run in the background, so they no longer freeze the window. The file watcher also no longer restarts over and over.
+- Searching for punctuation only now shows no results right away instead of scanning the whole project.
+- Mermaid diagrams are remembered once drawn, so they aren't redrawn when you expand a document again or switch back to the previous theme. With several diagrams, switching themes no longer makes them interfere with each other.
+- `spectra drift` now looks up all symbols in one pass instead of one at a time.
+
+### Security
+
+- When you open a project from an unknown source, its config files, database, custom schemas, or symbolic links (symlinks) can no longer make Spectra delete, overwrite, or read files outside the project.
+- `spec_dir` in `.spectra.yaml` now accepts only relative paths inside the project. A setting that points outside the project through an absolute path, `..`, or a symlink falls back to the default `openspec/`.
+- Markdown is now displayed through an HTML allowlist, so document content can no longer insert fake interface elements or redirect the page.
+- The desktop app reads and writes only projects you've opened. Links in documents open in the browser only when they're `http` or `https` URLs; email and phone links still work.
+- Importing a share now checks the entire ZIP file first and writes its contents only into the change directory. Short codes are now too long to guess, no one else can overwrite them, and only the person who shared can cancel the share.
+- After downloading the Visual C++ runtime, the Windows installer now confirms that it carries Microsoft's digital signature before running it.
+- Updated the dependencies of the frontend, Rust, and the share service, replacing versions with known security advisories.
+
+### Fixes
+
+- Fixed `/spectra-discuss` on Claude Code still being unable to write files after you agreed to write down the conclusion.
+- Fixed `/spectra-review`, and `/spectra-analyze`, `/spectra-verify`, and `/spectra-drift` on Claude Code, not listing parked changes when choosing a change.
+
+---
+
+### Breaking Changes
+
+- 移除 Cursor 支援：不再產生 `.cursor/skills/` 與 `.cursorrules`。專案裡既有的檔案會原樣留著、不再更新，請自行刪除；留下的舊 skill 執行到 `spectra instructions --agent cursor` 時會報錯。`spectra init --tools cursor` 會直接報錯並列出支援的 agent。
+- 調整 分享用的短碼改成更長的新格式。3.1.1 無法匯入舊版產生的短碼，舊版也無法匯入新版的短碼，分享和匯入的兩邊都要更新到 3.1.1。
+- 調整 沒選過介面語言時，改成跟著作業系統的語言，Spectra 不支援該語言時才用英文。從來沒選過介面語言、系統又不是英文的人，升級後介面會變成系統語言；到設定頁的「介面語言」按一次「EN」就能切回英文，之後會記住。
+
+### 介面
+
+- 新增 支援 OpenCode：「初始化 Spectra」與「管理 Agents」的「其他」群組可以選 OpenCode。skill 會產生在 `.opencode/skills/`，在 OpenCode 輸入 `/` 就能找到 Spectra 的 skill。
+- 新增 左側欄底部的「初始化資料夾（不開啟）」按鈕：選一個資料夾直接初始化 Spectra，目前的畫面和「最近專案」都維持原樣。
+- 調整 新專案的「文件產出語言」預設跟著作業系統的語言，`spectra init`、`spxa init` 與桌面版的初始化都一樣；開啟還沒設定文件產出語言的專案時，也改用系統語言，原本是沿用介面語言。
+
+### CLI
+
+- 新增 `spectra map` 系列指令，搭配 `/spectra-map` 使用，map 與決策單存在規格目錄的 `maps/` 底下：`spectra new map`、`spectra new ticket` 建立，`spectra map status` 列出每張決策單的狀態和現在可以處理的單，`spectra map claim`、`release`、`close` 認領、放回和關閉決策單。
+- 新增 `spectra commit`：只提交 `spectra scope` 確認過的檔案，已經 `git add` 的其他修改會留在暫存區，不會被一起提交。
+- 調整 `spectra decisions` 也會列出 map 裡做過的決定，以及 map 寫下的不做範圍。
+
+### SDD Skill
+
+- 新增 `/spectra-map`：主題大到一次對話談不完時，用 map 記下目標、已經做的決定和還沒釐清的事，再拆成一張張決策單，每次對話處理一張。決策單都處理完，就交給 `/spectra-propose` 寫成 change。
+- `/spectra-discuss` 遇到一次談不完的主題時，會建議改開 map；也可以直接拿 map 的決策單來談，結論在你同意後寫回決策單。
+- `/spectra-commit` 改用 `spectra commit` 提交，原本由 agent 自己組的 git 暫存、還原和檢查步驟，改由 Spectra 執行。
+- 在 Claude Code 上，`/spectra-propose` 改用 Sonnet 翻譯規格，等翻譯的時間短很多。
+- `/spectra-ingest` 更新 change 前，會像 `/spectra-propose` 一樣先查過去的決策與 Non-Goals；規格有改時，也會一起更新翻譯。
+- `/spectra-propose`、`/spectra-ingest` 寫文件前會先讀專案的 `LANGUAGE.md` 詞彙表，沿用 `/spectra-discuss` 談定的用詞。
+- Antigravity、Junie 也能直接執行 `/spectra-analyze` 與 `/spectra-verify`。
+- 文件產出語言是簡體中文時，交給 agent 的語言改成完整名稱「Simplified Chinese (简体中文)」，原本只有 `cn` 這個代碼。
+
+### 效能
+
+- coding agent 執行 `spectra` 指令寫入資料時，桌面版讀取資料不用再等它寫完。
+- 開啟和切換專案時，只重新讀取有變動的檔案；「已完成」的變更清單沒有變動就不重讀，切換專案時也等你打開才載入。
+- 封存清單、搜尋、字型清單、備忘附圖，以及開啟專案時的 skill 檢查，改在背景執行，視窗不會因此卡住；檔案監視器也不再反覆重啟。
+- 搜尋只輸入標點符號時，直接顯示沒有結果，不再掃描整個專案。
+- Mermaid 圖表畫過會記住，重新展開或切回原本的主題時不用重畫；有多張圖時，切換主題也不會互相干擾。
+- `spectra drift` 一次查完所有符號，不再一個一個查。
+
+### 安全性
+
+- 開啟來源不明的專案時，專案裡的設定檔、資料庫、自訂 schema 或符號連結（symlink），都不能再讓 Spectra 刪除、覆寫或讀出專案以外的檔案。
+- `.spectra.yaml` 的 `spec_dir` 只接受專案裡的相對路徑；絕對路徑，或是用 `..`、符號連結指到專案外的設定，會改用預設的 `openspec/`。
+- 顯示 Markdown 時改用白名單過濾 HTML，文件內容不能再插入假的介面元素或自動跳轉頁面。
+- 桌面版只讀寫你開啟過的專案；文件裡的連結只會用瀏覽器開啟 `http`、`https` 網址，email 和電話連結照常可用。
+- 匯入分享時會先檢查整個壓縮檔，內容只會寫進 change 目錄；分享碼加長到猜不出來，也沒辦法被別人覆蓋，只有分享的人能取消分享。
+- Windows 安裝程式下載 Visual C++ 執行環境後，會先確認有微軟的數位簽章才執行。
+- 更新前端、Rust 與分享服務的相依套件，換掉有已知安全公告的版本。
+
+### 修正
+
+- 修正 Claude Code 上的 `/spectra-discuss`，在你同意寫入結論之後仍然無法寫檔的問題。
+- 修正 `/spectra-review`，以及 Claude Code 上的 `/spectra-analyze`、`/spectra-verify`、`/spectra-drift`，選 change 時沒有列出暫存中的 change 的問題。
+
 ## 3.1.0
 
 ### Breaking Changes
